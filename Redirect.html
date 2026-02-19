@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <p>Redirecting you...</p>
+    <script>
+        const supabaseUrl = 'https://mjccmbfmwdscqdsbdegy.supabase.co';
+        const supabaseKey = 'sb_publishable_wK58SxmXMdPhcmmr9BqGCw_qhCHwdOD'
+
+        async function performRedirect() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('c');
+
+            if (code) {
+                // 3. Lookup the long URL
+                const { data, error } = await _supabase
+                    .from('url')
+                    .select('long_url')
+                    .eq('short_code', code)
+                    .single();
+
+                if (data) {
+                    window.location.href = data.long_url;
+                } else {
+                    document.body.innerText = "Link not found.";
+                }
+            }
+        }
+        performRedirect();
+    </script>
+</body>
+</html>

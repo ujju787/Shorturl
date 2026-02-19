@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkSwift | Live</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-slate-900 p-8 rounded-2xl border border-slate-800 shadow-2xl">
+        <h1 class="text-2xl font-bold mb-6 text-center text-blue-400">URL Shortener</h1>
+        
+        <input type="url" id="longUrl" placeholder="Paste long link here..." 
+            class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 mb-4 focus:ring-2 focus:ring-blue-500 outline-none">
+        
+        <button onclick="generateShortLink()" id="btn"
+            class="w-full bg-blue-600 hover:bg-blue-500 font-bold py-3 rounded-lg transition-all">
+            Shorten Link
+        </button>
+
+        <div id="result" class="hidden mt-6 p-4 bg-slate-800 rounded-lg border border-emerald-500/50">
+            <p class="text-xs text-emerald-400 font-bold uppercase">Success!</p>
+            <div class="flex items-center justify-between mt-2">
+                <a id="shortLink" href="#" target="_blank" class="text-blue-300 underline break-all"></a>
+                <button onclick="copyLink()" class="ml-2 text-slate-400 hover:text-white">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Initialize Supabase
+        const supabaseUrl = 'https://mjccmbfmwdscqdsbdegy.supabase.co';
+        const supabaseKey = 'sb_publishable_wK58SxmXMdPhcmmr9BqGCw_qhCHwdOD';
+        const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        async function generateShortLink() {
+            const longUrl = document.getElementById('longUrl').value;
+            const shortCode = Math.random().toString(36).substring(2, 8); // e.g. "a7x2k9"
+
+            if(!longUrl.startsWith('http')) return alert("Invalid URL");
+
+            // 2. Save to Database
+            const { error } = await _supabase
+                .from('urls')
+                .insert([{ long_url: longUrl, short_code: shortCode }]);
+
+            if (!error) {
+                // Change 'your-site.com' to your actual deployed URL later
+                const finalUrl = `${window.location.origin}/redirect.html?c=${shortCode}`;
+                document.getElementById('shortLink').innerText = finalUrl;
+                document.getElementById('shortLink').href = finalUrl;
+                document.getElementById('result').classList.remove('hidden');
+            } else {
+                alert("Error saving link!");
+            }
+        }
+
+        function copyLink() {
+            const link = document.getElementById('shortLink').innerText;
+            navigator.clipboard.writeText(link);
+            alert("Copied!");
+        }
+    </script>
+</body>
+</html>
